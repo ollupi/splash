@@ -766,9 +766,16 @@ MoeConfig selectMoe(const KernelCalibration &calibration, Int8Activations int8Ac
     config.expertTile = MoeExpertTile::M32;
     config.matrixTile = !config.int8Passes;
     const uint32_t downColumns = shape.hiddenSize / GGUF_TILE_COLUMNS;
-    config.chainedPasses = config.matrixTile && chaining == MoeChaining::On &&
-                           rows <= (shape.gridLookupExperts ? calibration.moe.gridChainedRows
-                                                            : calibration.moe.matrixChainedRows) &&
+    // Extend chaining up to the first wide-down plan on the measured 12-core M6.
+    // groupParams still keeps streamed experts on separate passes.
+    uint32_t chainLimit = shape.gridLookupExperts ? calibration.moe.gridChainedRows
+                                                : calibration.moe.matrixChainedRows;
+    if (step == StepKind::Prefill && !shape.gridLookupExperts && !shape.int8Experts &&
+        shape.hiddenSize == 2048 && shape.expertIntermediateSize == 512 && shape.experts == 256 &&
+        shape.expertsPerToken == 8 && shape.sharedSlices == 1 && shape.sharedGate &&
+        shape.router == MoeRouter::Softmax && !shape.selectionBias && !shape.gateSoftcap && !shape.upSoftcap)
+      chainLimit = std::max(chainLimit, calibration.moe.prefill35BChainedRows);
+    config.chainedPasses = config.matrixTile && chaining == MoeChaining::On && rows <= chainLimit &&
                            downColumns <= MOE_CHAINED_MAX_DOWN_COLUMNS;
     // A down threadgroup's walk of K is short against its start: where the
     // grid keeps the cores busy anyway, each runs several column tiles in turn.

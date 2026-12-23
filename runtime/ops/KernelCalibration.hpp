@@ -339,6 +339,8 @@ struct MoeCalibration final {
   // The rows from which a target's oQh experts run strips of 32 columns on
   // 32-row tiles (MoeConfig::trellisWide): the family's (KernelCalibration::of).
   uint32_t trellisWideRows = kNever;
+  // Local 35B prefill experiment. Zero preserves the stock threshold.
+  uint32_t prefill35BChainedRows = 0;
 };
 
 // The DFlash2 draft's decode kernels: the threadgroups every four cores keep
@@ -1073,6 +1075,8 @@ inline KernelCalibration KernelCalibration::of(const DeviceCapabilities &device)
   MoeCalibration moe;
   if (lanes == MatmulLanes::Quads) {
     moe.matrixChainedRows = kMatrixMoeChainedRows;
+    if (gpu == GpuClass::Apple11 && device.gpuCoreCount == 12 && device.deviceName == "Apple M6")
+      moe.prefill35BChainedRows = 341;
     moe.gridChainedRows = gpu == GpuClass::Apple11 ? kApple11GridChainedRows : kApple10GridChainedRows;
     if (gpu == GpuClass::Apple11) moe.trellisWideRows = kApple11TrellisWideRows;
   }
