@@ -867,6 +867,10 @@ named `tool_choice` names it by its `namespace` and `name`, and its calls come
 back with the `namespace`; another tool the request offers that goes by the
 same name returns 400.
 
+The `later_tools` field in each `/v1/models` entry reports the placement for
+requests with tools (`in_place` or `top_level`). Keep earlier declarations
+and the initial tool list unchanged to preserve their prefix.
+
 A Chat system or developer message may carry `tools`, function tools as the
 top-level `tools` takes them, to offer them from where it occurs, as a client
 that finds a tool during a conversation does:

@@ -2087,7 +2087,10 @@ does unless `preserve_thinking` is true, no prefix stays to keep, and the
 probe checks none. Startup logs the outcome on the same line (`declares later
 tools in place` or `with the top-level tools`), and `/status` reports it as
 `chat_template.later_tools`, `in_place` or `top_level`. Inkling 2's and
-Flint's templates keep the copy. The Qwen templates' tools block also writes
+Flint's templates keep the copy. Qwen4 shares its opening system message
+between the reasoning effort and the tool list. Its verified variant calls
+the template's tool macro inside a later system message, keeping the original
+effort and prior turns intact. The Qwen3 templates' tools block also writes
 the system prompt, and Qwen3.8's the reasoning instructions, which a copy
 would write again, so their later system messages' tools are declared with
 the top-level tools, as are those of a template without such a block, or one
