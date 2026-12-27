@@ -13,6 +13,7 @@
 namespace splash::model {
 
 class VerifyBudget final {
+  friend class RouterLearning;
 public:
   static constexpr uint32_t kPositions = SPLASH_DRAFT_PROPOSAL_TOKENS;
   static constexpr uint32_t kLanes = SPLASH_MAXIMUM_BATCH_WIDTH;

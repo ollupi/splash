@@ -283,6 +283,26 @@ and `--max-cache-disk-writes 0`, its default, sets no write budget. Durations
 the timer off, and only `POST /v1/memory/release` then frees the weights, the
 steps' scratch and the cache.
 
+### Persisting speculative decoding feedback
+
+With `--verify-rows auto`, set `SPLASH_LEARNING_DIR` to an existing, writable
+directory with an absolute path before starting the server. For example:
+
+```sh
+export SPLASH_LEARNING_DIR="$HOME/.local/share/splash/learning"
+mkdir -p "$SPLASH_LEARNING_DIR"
+```
+
+Start the server as usual. The runtime saves draft and lookup acceptance
+statistics to a `.router` file keyed by the model manifest fingerprint.
+It checkpoints every 256 observed cycles and flushes pending changes when
+the last request ends. The file contains no prompts, generated text or
+model weights. A busy lock leaves that process learning in memory only.
+An invalid checkpoint starts from the initial calibration.
+
+To start without loading or updating these files, unset `SPLASH_LEARNING_DIR`
+before the next launch. In-memory calibration continues.
+
 ### Many requests at once
 
 With a larger `--max-concurrent-requests` more clients get their first token

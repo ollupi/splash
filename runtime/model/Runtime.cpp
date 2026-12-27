@@ -9,6 +9,7 @@
 #include "model/KvBlockCache.hpp"
 #include "model/KvHistoryStream.hpp"
 #include "model/LookupProposals.hpp"
+#include "model/RouterLearning.hpp"
 #include "model/ModelPools.hpp"
 #include "model/QwenState.hpp"
 #include "model/QwenTarget.hpp"
@@ -56,6 +57,10 @@
 
 namespace splash::model {
 namespace {
+// The warmups' request ids start here, far above the server's, which numbers its requests from 1. Each warmup ends its
+// lanes, so all share the ids.
+constexpr uint64_t kWarmupId = std::numeric_limits<uint64_t>::max() - ExecutionLimits::maximumBatchWidth;
+
 
 using metal::BufferStorage;
 using metal::CommandGraph;
@@ -517,6 +522,7 @@ struct Runtime::Impl {
   uint32_t mostStepRows = 0;
   // How often lookup chains are accepted, taught by every unconstrained request under --verify-rows auto.
   LookupAcceptance lookupAcceptance;
+  std::optional<RouterLearning> learning;
   ops::AneFfn *aneFfn;
   // The readers of spilled K/V; null when the target's K/V does not spill.
   KvBlockCache *blockCache;
@@ -739,6 +745,7 @@ struct Runtime::Impl {
     if (geometry.target.joinsExperts()) prefillClasses.push_back(geometry.target.expertRows);
     if (value.verifyRows == VerifyRows::Auto) {
       verifyBudget.emplace();
+      learning.emplace(*verifyBudget, lookupAcceptance, model.manifestFingerprintSha256);
       if (model.expertStore()) {
         costLine.emplace(geometry.target.lanes, pricedClasses);
       } else {
@@ -2912,6 +2919,7 @@ struct Runtime::Impl {
         lookupAcceptance.observe(samplingEnabled(entry), entry.lookupLength, outcome.verified, outcome.accepted);
     }
     verifyBudget->observe(observed);
+    learning->observed();
   }
 
   // A cycle's results once its command completed. `planned` is its plan's start where its time is a sample of the
@@ -2954,7 +2962,9 @@ struct Runtime::Impl {
     for (uint32_t lane = 0; lane < items.size(); ++lane)
       commits = commits && lanes[lane].failure.empty() && lanes[lane].request->unreadableBlocks.empty();
     const auto learning = AwakeClock::now();
-    if (verifyBudget && commits && !forcedStep)
+    // Composite restore also decodes one unforced synthetic token at startup.
+    if (verifyBudget && commits && !forcedStep &&
+        std::ranges::none_of(items, [](const auto &item) { return item.requestId >= kWarmupId; }))
       learnAcceptance(lanes.first(items.size()));
     const AwakeClock::duration learned = AwakeClock::now() - learning;
 
@@ -3982,14 +3992,12 @@ void Runtime::end(uint64_t requestId) {
   if (found->second.resident)
     impl_->releaseLane(found->second);
   impl_->requests.erase(found);
+  if (impl_->requests.empty() && impl_->learning)
+    impl_->learning->flush();
   impl_->releaseLeftStaging();
 }
 
 namespace {
-
-// The warmups' request ids start here, far above the server's, which numbers its requests from 1. Each warmup ends its
-// lanes, so all share the ids.
-constexpr uint64_t kWarmupId = std::numeric_limits<uint64_t>::max() - ExecutionLimits::maximumBatchWidth;
 
 void requireLanesSucceeded(std::span<const ModelStepResult> results) {
   for (const ModelStepResult &result : results)

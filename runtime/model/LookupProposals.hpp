@@ -74,6 +74,7 @@ enum class LookupAgreement : uint8_t {
 // The probability that the target accepts a lookup token whose parent it accepted: a fitted table,
 // then decayed counts of the engine's own cycles, greedy and sampled lanes' apart.
 class LookupAcceptance final {
+  friend class RouterLearning;
 public:
   // Lengths 3, 4-7, 8-15, 16-31, 32-63 and 64; depths 0, 1, 2-3, 4-7, 8-15 and 16 or more.
   static constexpr uint32_t kLengthBuckets = 6;
