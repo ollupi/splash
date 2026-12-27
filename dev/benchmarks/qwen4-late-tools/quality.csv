@@ -1,0 +1,12 @@
+group,n,top_correct,top_selection,top_reload,top_length_limit,inline_correct,inline_selection,inline_reload,inline_length_limit,both,top_only,inline_only,neither
+all,100,81,81,10,0,73,73,17,0,71,10,2,17
+abstain,10,1,1,0,0,2,2,7,0,0,1,2,7
+core,10,5,5,5,0,1,1,0,0,1,4,0,5
+delayed,10,10,10,0,0,10,10,0,0,10,0,0,0
+enum,10,10,10,0,0,10,10,0,0,10,0,0,0
+multiple_fields,10,10,10,0,0,10,10,0,0,10,0,0,0
+near_names,10,10,10,0,0,10,10,0,0,10,0,0,0
+nested,10,10,10,0,0,10,10,0,0,10,0,0,0
+range,10,10,10,0,0,10,10,0,0,10,0,0,0
+similar,10,10,10,0,0,10,10,0,0,10,0,0,0
+two_loads,10,5,5,5,0,0,0,10,0,0,5,0,5

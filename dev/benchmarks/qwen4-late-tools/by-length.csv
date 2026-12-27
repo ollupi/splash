@@ -1,0 +1,3 @@
+k,n,top_ttft_ms,top_wall_ms,top_cached,top_prompt,top_fresh,top_hit_pct,inline_ttft_ms,inline_wall_ms,inline_cached,inline_prompt,inline_fresh,inline_hit_pct,faster,median_saved_ms,median_ratio,net_fresh_reduction_pct
+64,15,33569.693,33606.027,0,993446,993446,0.0,2262.038,2265.984,982560,994811,12251,98.77,15,30724.584,16.435,98.77
+96,15,57238.879,57308.367,0,1484960,1484960,0.0,2452.021,2456.986,1474080,1486325,12245,99.18,15,54286.519,25.163,99.18

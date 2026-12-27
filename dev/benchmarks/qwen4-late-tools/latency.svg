@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520" role="img" aria-labelledby="title desc"><title id="title">Qwen4 time to first token by prompt length</title><desc id="desc">Median paired follow-up TTFT on the same server. See by-length.csv for underlying data.</desc><rect width="920" height="520" fill="#fcfcfa"/>
+<text x="36" y="42" font-family="Arial, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#162841">Time to first token after loading tools</text>
+<text x="36" y="70" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#41506a">Apple M6   /   Qwen4-35B-A3B   /   30 synthetic pairs   /   median seconds</text>
+<path d="M92 403.0 L875 403.0" stroke="#dbe2e7" stroke-width="1" fill="none"/>
+<text x="76" y="408.0" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#41506a">0s</text>
+<path d="M92 352.2 L875 352.2" stroke="#dbe2e7" stroke-width="1" fill="none"/>
+<text x="76" y="357.2" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#41506a">12s</text>
+<path d="M92 301.4 L875 301.4" stroke="#dbe2e7" stroke-width="1" fill="none"/>
+<text x="76" y="306.4" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#41506a">24s</text>
+<path d="M92 250.6 L875 250.6" stroke="#dbe2e7" stroke-width="1" fill="none"/>
+<text x="76" y="255.6" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#41506a">36s</text>
+<path d="M92 199.8 L875 199.8" stroke="#dbe2e7" stroke-width="1" fill="none"/>
+<text x="76" y="204.8" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#41506a">48s</text>
+<path d="M92 149.0 L875 149.0" stroke="#dbe2e7" stroke-width="1" fill="none"/>
+<text x="76" y="154.0" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#41506a">60s</text>
+<text x="285" y="431" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#41506a">64K tokens</text>
+<text x="285" y="452" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#41506a">n=15 pairs</text>
+<text x="685" y="431" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#41506a">96K tokens</text>
+<text x="685" y="452" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#41506a">n=15 pairs</text>
+<path d="M39 99 L65 99" stroke="#ab4828" stroke-width="4" fill="none"/>
+<text x="72" y="104" font-family="Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#ab4828">Top-level tools</text>
+<rect x="167.0" y="260.8882996333333" width="106" height="142.1117003666667" rx="3" fill="#ab4828"/>
+<text x="220.0" y="251.8882996333333" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ab4828">33.57s</text>
+<rect x="567.0" y="160.68874556666665" width="106" height="242.31125443333335" rx="3" fill="#ab4828"/>
+<text x="620.0" y="151.68874556666665" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ab4828">57.24s</text>
+<path d="M241 99 L267 99" stroke="#087472" stroke-width="4" fill="none"/>
+<text x="274" y="104" font-family="Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#087472">Inline tools</text>
+<rect x="297.0" y="393.42403913333334" width="106" height="9.575960866666662" rx="3" fill="#087472"/>
+<text x="350.0" y="384.42403913333334" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#087472">2.26s</text>
+<rect x="697.0" y="392.6197777666667" width="106" height="10.380222233333313" rx="3" fill="#087472"/>
+<text x="750.0" y="383.6197777666667" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#087472">2.45s</text>
+<text x="36" y="493" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#41506a">First prompt length   ·   1K = 1,024 tokens   ·   1, 5 or 20 new tools   ·   one output token</text>
+</svg>
