@@ -170,6 +170,9 @@ class ModelFamily:
     # tiktoken tokenizer (TokenizerRelease); None where a target must hold a
     # tokenizer.json.
     tokenizer_release: TokenizerRelease | None = None
+    # Server fallbacks for requests that leave these fields out.
+    default_reasoning_effort: str | None = None
+    default_thinking_token_budget: int | None = None
 
 
 FAMILIES = (
@@ -203,6 +206,8 @@ FAMILIES = (
         loops=True,
         former_drafts=("RadixArk/Qwen4-35B-A3B-Dflash2",),
         tokenizer_release=QWEN4_TOKENIZER,
+        default_reasoning_effort="high",
+        default_thinking_token_budget=4096,
     ),
     # It has no vision tower.
     ModelFamily("Flint", "incoai/Flint-DFlash2", FLINT, FLINT_SAMPLING, vision=False),

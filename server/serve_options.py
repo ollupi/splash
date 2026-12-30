@@ -1007,7 +1007,8 @@ SERVE_OPTIONS = (
             help="effort of Chat and Responses requests that set none: "
             + ", ".join(REASONING_EFFORTS[:-1])
             + f" or {REASONING_EFFORTS[-1]}, off being none (default: "
-            "SPLASH_DEFAULT_REASONING_EFFORT, else the model template's)",
+            "SPLASH_DEFAULT_REASONING_EFFORT, else high for Qwen4 or the "
+            "model template's effort for other families)",
         ),
         environment="SPLASH_DEFAULT_REASONING_EFFORT",
         needs="reasoning_switch",
@@ -1020,7 +1021,8 @@ SERVE_OPTIONS = (
             metavar="N",
             help="thinking tokens of a request that sets no "
             "thinking_token_budget, after which its thinking closes (default: "
-            "SPLASH_THINKING_TOKEN_BUDGET, else no cap)",
+            "SPLASH_THINKING_TOKEN_BUDGET, else 4096 for Qwen4 or no cap "
+            "for other families)",
         ),
         environment="SPLASH_THINKING_TOKEN_BUDGET",
         needs="thinking_budget",

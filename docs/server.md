@@ -242,8 +242,8 @@ paths for `--model-dir`, `--draft-model`, `--mmproj`, `--lora` and
 | `--announce-served-name` | Off | Report the first `--served-model-name` in responses; needs `--served-model-name`. |
 | `--sampling-default` | None (the served family's published `temperature`, `top_p` and `top_k`; the neutral value for the rest) | Value of a sampling field that a request leaves out; repeatable, e.g. `temperature=0.6`. See [sampling](api.md#sampling). |
 | `--reasoning-effort` | `SPLASH_REASONING_EFFORT` or each request's own | Effort of every Chat, Responses and Messages request, whatever the request asks; `none` (or `off`) turns thinking off. See [default reasoning effort](#default-reasoning-effort). |
-| `--default-reasoning-effort` | `SPLASH_DEFAULT_REASONING_EFFORT` or the template's | Effort of Chat and Responses requests that set none. See [default reasoning effort](#default-reasoning-effort). The desktop app's Thinking menu offers the efforts the installed model's own chat template tells apart, with its default named, as its installation recorded them (`reasoning` in its `model.json`, what `/v1/models` reports). |
-| `--thinking-token-budget` | `SPLASH_THINKING_TOKEN_BUDGET` or none | Thinking tokens of a request that sets no budget. See [thinking token budget](#thinking-token-budget). |
+| `--default-reasoning-effort` | `SPLASH_DEFAULT_REASONING_EFFORT` or `high` for Qwen4, otherwise the template's | Effort of Chat and Responses requests that set none. See [default reasoning effort](#default-reasoning-effort). The desktop app's Thinking menu offers the efforts the installed model's own chat template tells apart, with its default named, as its installation recorded them (`reasoning` in its `model.json`, what `/v1/models` reports). |
+| `--thinking-token-budget` | `SPLASH_THINKING_TOKEN_BUDGET` or `4096` for Qwen4, otherwise none | Thinking tokens of a request that sets no budget. See [thinking token budget](#thinking-token-budget). |
 | `--thinking-end-text` | `SPLASH_THINKING_END_TEXT` or the template's close | Text that ends thinking where a budget runs out, `</think>` its last token, which stands for Inkling 2's `<|end_message|>` and Muse Glimmer's `<|eom|>`; unset, the close the chat template writes after a reasoning. See [thinking token budget](#thinking-token-budget). |
 | `--strict-thinking` | `SPLASH_STRICT_THINKING` or off | While a request's thinking is open, never end its output on a stop token: `auto`, only a request that offers tools, as an agent's turn does; `on` (the flag alone), every one; `off`, none. See [strict thinking](#strict-thinking). |
 | `--chat-template-file` | The model's own | A Jinja chat template to render every request with, in place of the model's. See [custom chat templates](models.md#custom-chat-templates). |
@@ -1680,7 +1680,8 @@ fallback for Chat `reasoning_effort` and Responses `reasoning.effort` when absen
 or null. Accepted values: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`,
 `max`; `off` is the same as `none`, as Qwen4's template names it. An
 explicit request value wins; the CLI flag takes precedence over the
-environment. Unset, the model's template default is unchanged. An effort, the
+environment. With neither set, Qwen4-35B-A3B defaults to `high` and other
+families use the model template's default. An effort, the
 default or a request's own, reaches the template as `enable_thinking`, false
 for `none`, and as `reasoning_effort`, not as a token budget, so a template that
 switches reasoning by either follows it. A template that rejects an effort
@@ -1854,7 +1855,8 @@ request thinks on until the character is complete, a token or a few, and its
   `max_tokens`, which Anthropic's API allows with interleaved thinking, sets no
   cap. Adaptive thinking takes the server's budget.
 - `--thinking-token-budget N` (or `SPLASH_THINKING_TOKEN_BUDGET`) is the
-  server's budget; unset, thinking has no cap.
+  server's budget. With neither set, Qwen4-35B-A3B defaults to 4096 thinking
+  tokens per generation at any effort. Other families have no default cap.
 - `--thinking-end-text TEXT` (or `SPLASH_THINKING_END_TEXT`) is the server's
   thinking end: text without the template's special tokens, then `</think>` as
   its own token, at most 64 tokens in all. For Inkling 2 and Muse Glimmer,

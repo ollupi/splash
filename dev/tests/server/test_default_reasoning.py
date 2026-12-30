@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from dev.tests import server_fixtures as fixtures
-from install import launcher
+from install import families, launcher
 from server import frontend as request_frontend
 from server import server as api
 from server.dialects import responses as responses_dialect
@@ -33,6 +33,39 @@ class DefaultReasoningTests(unittest.TestCase):
         else:
             self.assertEqual(template["enable_thinking"], expected != "none")
             self.assertEqual(template["reasoning_effort"], expected)
+
+    def test_qwen4_family_defaults_reach_the_engine_and_allow_request_overrides(self):
+        family = families.named("Qwen4-35B-A3B")
+        defaults = api._reasoning_defaults(family, fixtures.main_args())
+        runtime = fixtures.FakeRuntime()
+        harness = fixtures.Harness(runtime, max_context=16384, **defaults)
+        self.addCleanup(harness.close)
+        for fields, effort, tokens in (
+            ({}, "high", 4096),
+            ({"reasoning_effort": "low"}, "low", 4096),
+            ({"thinking_token_budget": 512}, "high", 512),
+            ({"thinking_token_budget": -1}, "high", None),
+            ({"reasoning_effort": "none"}, "none", None),
+        ):
+            body = fixtures.chat_body(max_tokens=8192, **fields)
+            status, _, payload = harness.request("POST", "/v1/chat/completions", body)
+            self.assertEqual(status, 200, payload)
+            self.assert_effort(harness, effort)
+            budget = runtime.requests[-1].frame.thinking_budget
+            self.assertEqual(budget.tokens if budget else None, tokens)
+
+    def test_server_options_override_only_the_named_family_default(self):
+        qwen4 = families.named("Qwen4-35B-A3B")
+        for family, options, effort, tokens in (
+            (families.named("Qwen3.8-27B"), {}, None, None),
+            (qwen4, {"default_reasoning_effort": "low"}, "low", 4096),
+            (qwen4, {"reasoning_effort": "none"}, None, 4096),
+            (qwen4, {"thinking_token_budget": 0}, "high", 0),
+        ):
+            self.assertEqual(
+                api._reasoning_defaults(family, fixtures.main_args(**options)),
+                dict(default_reasoning_effort=effort, default_thinking_token_budget=tokens),
+            )
 
     def test_default_and_every_explicit_effort_across_chat_and_responses(self):
         for default in (None, *EFFORTS):

@@ -1379,6 +1379,17 @@ def _loop_passes(folder):
     return passes if type(passes) is int else None
 
 
+def _reasoning_defaults(family, args):
+    """Server options override each family default independently."""
+    effort = args.default_reasoning_effort
+    if effort is None and args.reasoning_effort is None:
+        effort = family.default_reasoning_effort
+    budget = args.thinking_token_budget
+    if budget is None:
+        budget = family.default_thinking_token_budget
+    return dict(default_reasoning_effort=effort, default_thinking_token_budget=budget)
+
+
 def _sampling_defaults(family, args):
     """What a request gets for each sampling field it leaves out: the
     family's published sampling, with --sampling-default's values over it,
@@ -1747,8 +1758,7 @@ def main():
             served_model_names=args.served_model_name,
             announce_served_name=args.announce_served_name,
             reasoning_effort=args.reasoning_effort,
-            default_reasoning_effort=args.default_reasoning_effort,
-            default_thinking_token_budget=args.thinking_token_budget,
+            **_reasoning_defaults(family, args),
             strict_thinking=args.strict_thinking,
         )
         server.app = app
